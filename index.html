@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uji Tiupan · BreatheSync</title>
+<link rel="icon" type="image/png" href="https://smartspirometry.vercel.app/logo-spirometry.png">
+<style>
+  :root {
+    --aksen: #6C9285;
+    --aksen-gelap: #55796D;
+    --latar: #FEFDF8;
+    --tinta: #24352F;
+    --muted: #7C9189;
+    --garis: #D9E2DC;
+    --merah: #C0564B;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; min-height: 100%; }
+  body {
+    font-family: "Plus Jakarta Sans", Inter, system-ui, -apple-system, sans-serif;
+    background: var(--latar);
+    color: var(--tinta);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 24px;
+    text-align: center;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .kartu {
+    width: 100%;
+    max-width: 430px;
+    background: #FFFFFF;
+    border: 1px solid var(--garis);
+    border-radius: 22px;
+    padding: 32px 30px 28px;
+    box-shadow: 0 18px 50px -24px rgba(36,53,47,.28);
+  }
+  .merek {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--aksen);
+    margin: 0 0 6px;
+  }
+  h1 { font-size: 23px; font-weight: 800; margin: 0 0 6px; letter-spacing: -.02em; }
+  .sub-judul { font-size: 11.5px; color: var(--muted); margin: 0 0 16px; }
+  .tautan {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin: 0 0 16px;
+  }
+  .tautan a, .tautan span {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    padding: 5px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--garis);
+    color: var(--aksen-gelap);
+    text-decoration: none;
+    background: #FFFFFF;
+  }
+  .tautan a:hover { border-color: var(--aksen); }
+  .tautan .aktif { background: var(--aksen); border-color: var(--aksen); color: #FFFFFF; }
+  .penjelasan {
+    text-align: left;
+    background: #F7FBF8;
+    border: 1px solid var(--garis);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .penjelasan strong { display: block; color: var(--tinta); font-size: 12px; margin-bottom: 4px; }
+  .penjelasan p { margin: 0 0 6px; }
+  .penjelasan ol { margin: 0; padding-left: 18px; }
+  .penjelasan li { margin-bottom: 2px; }
+  .penjelasan a { color: var(--aksen-gelap); font-weight: 700; text-decoration: none; }
+  .penjelasan a:hover { text-decoration: underline; }
+  .penjelasan .peringatan {
+    margin-top: 8px; padding-top: 8px;
+    border-top: 1px dashed var(--garis);
+    color: #9F1239; font-weight: 700;
+  }
+
+  /* ── Saklar perangkat ── */
+  .saklar-panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    border: 1px solid var(--garis);
+    border-radius: 15px;
+    padding: 13px 16px;
+    background: var(--latar);
+    margin-bottom: 16px;
+    text-align: left;
+  }
+  .saklar-label { font-size: 13px; font-weight: 700; }
+  .saklar-ket { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .saklar {
+    position: relative;
+    width: 54px;
+    height: 30px;
+    flex: none;
+    border: 0;
+    border-radius: 999px;
+    background: #C9D3CD;
+    cursor: pointer;
+    transition: background .2s ease;
+    padding: 0;
+  }
+  .saklar.on { background: var(--aksen); }
+  .saklar::after {
+    content: "";
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 1px 4px rgba(0,0,0,.2);
+    transition: transform .2s ease;
+  }
+  .saklar.on::after { transform: translateX(24px); }
+  .saklar:focus-visible { outline: 3px solid var(--aksen-gelap); outline-offset: 3px; }
+
+  /* ── Angka PEF ── */
+  .angka-wrap {
+    border: 1px solid var(--garis);
+    border-radius: 18px;
+    padding: 18px 16px 14px;
+    margin-bottom: 16px;
+    background: #FFFFFF;
+  }
+  .angka-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .angka {
+    font-size: 58px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -.04em;
+    color: var(--aksen);
+    font-variant-numeric: tabular-nums;
+  }
+  .angka-satuan { font-size: 15px; font-weight: 700; color: var(--muted); margin-left: 4px; }
+  .angka-target { font-size: 11px; color: var(--muted); margin-top: 8px; }
+  .bar {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--garis);
+    margin-top: 12px;
+    overflow: hidden;
+  }
+  .bar > span {
+    display: block;
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: var(--aksen);
+    transition: width .08s linear;
+  }
+  .titik-tiupan { display: flex; justify-content: center; gap: 8px; margin: 14px 0; }
+  .titik { width: 34px; height: 6px; border-radius: 999px; background: var(--garis); transition: background .2s; }
+  .titik.aktif { background: var(--aksen); }
+
+  /* ── Tombol tahan ── */
+  #tombol-tiup {
+    width: 100%;
+    border: 0;
+    border-radius: 16px;
+    background: var(--aksen);
+    color: #FFFFFF;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 800;
+    padding: 20px 24px;
+    cursor: pointer;
+    touch-action: none;
+    transition: background .12s ease, transform .12s ease;
+    box-shadow: 0 10px 24px -12px rgba(85,121,109,.8);
+  }
+  #tombol-tiup:hover:not(:disabled) { background: var(--aksen-gelap); }
+  #tombol-tiup.menetap { background: var(--aksen-gelap); transform: scale(.985); }
+  #tombol-tiup:disabled { opacity: .5; cursor: not-allowed; }
+  #tombol-tiup:focus-visible { outline: 3px solid var(--aksen-gelap); outline-offset: 3px; }
+  .info { margin-top: 16px; font-size: 11px; color: var(--muted); line-height: 1.6; }
+  .err { font-size: 12px; margin-top: 10px; min-height: 16px; color: var(--muted); }
+  .err.error { color: var(--merah); }
+  .status-ringkas { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+  .status-ringkas strong { color: var(--tinta); }
+  .off .angka { color: #A9B7AF; }
+  @media (max-width: 480px) {
+    .kartu { padding: 26px 20px 24px; }
+    .angka { font-size: 50px; }
+  }
+</style>
+</head>
+<body>
+  <main class="kartu" id="kartu">
+    <p class="merek">BreatheSync</p>
+    <h1>Uji Tiupan Tanpa Alat</h1>
+    <p class="sub-judul">Penguji dashboard Smart Spirometry</p>
+
+    <div class="tautan" aria-label="Navigasi ekosistem BreatheSync">
+      <a href="https://smartspirometry.vercel.app/" target="_blank" rel="noopener noreferrer">Dashboard</a>
+      <a href="https://profilesmartspirometry.vercel.app/" target="_blank" rel="noopener noreferrer">Tentang kami</a>
+      <span class="aktif">Uji tanpa alat</span>
+    </div>
+
+    <div class="penjelasan">
+      <strong>Untuk apa website ini?</strong>
+      <p>Gunakan halaman ini untuk mencoba dashboard <strong>Smart Spirometry</strong> tanpa alat fisik. Saklar ON/OFF dan tiupan dari sini langsung muncul di dashboard utama melalui API yang sama.</p>
+      <ol>
+        <li>Buat sesi pasien di dashboard utama.</li>
+        <li>Nyalakan <strong>Perangkat</strong> di bawah.</li>
+        <li>Tahan tombol tiup, lalu lepas untuk mengirim tiupan.</li>
+      </ol>
+      <p><a href="https://smartspirometry.vercel.app/" target="_blank" rel="noopener noreferrer">Buka dashboard utama →</a> · <a href="https://profilesmartspirometry.vercel.app/" target="_blank" rel="noopener noreferrer">Profil alat &amp; tim →</a></p>
+      <p class="peringatan">Perhatian: hanya untuk simulasi. Jangan masukkan data pasien sungguhan.</p>
+    </div>
+
+    <div class="status-ringkas" id="status-ringkas">Memuat sesi…</div>
+
+    <!-- Saklar ON/OFF perangkat -->
+    <div class="saklar-panel">
+      <div>
+        <div class="saklar-label">Perangkat</div>
+        <div class="saklar-ket" id="ket-perangkat">Memuat status…</div>
+      </div>
+      <button class="saklar" id="saklar" type="button" role="switch" aria-checked="false"
+              aria-label="Nyalakan atau matikan perangkat" onclick="togglePerangkat()"></button>
+    </div>
+
+    <!-- Angka PEF -->
+    <div class="angka-wrap">
+      <div class="angka-label">Peak Flow</div>
+      <div><span class="angka" id="angka">0</span><span class="angka-satuan">L/min</span></div>
+      <div class="angka-target" id="target-info">Target: — L/min</div>
+      <div class="bar"><span id="bar-isi"></span></div>
+    </div>
+
+    <div class="titik-tiupan" aria-hidden="true">
+      <span class="titik" id="t1"></span>
+      <span class="titik" id="t2"></span>
+      <span class="titik" id="t3"></span>
+    </div>
+
+    <!-- Tombol tahan untuk meniup -->
+    <button id="tombol-tiup" type="button" disabled>Tahan untuk Tiup</button>
+    <div class="err" id="pesan"></div>
+    <p class="info">Tahan tombol untuk mengisi nilai, lalu lepas untuk mengirim tiupan ke sesi aktif. Setelah 3 tiupan, diagnosa AI berjalan otomatis di dashboard.</p>
+  </main>
+
+<script>
+'use strict';
+
+const API = new URLSearchParams(location.search).get('api') || 'https://smartspirometry.vercel.app';
+const saklar = document.getElementById('saklar');
+const tombol = document.getElementById('tombol-tiup');
+const angkaEl = document.getElementById('angka');
+const barIsi = document.getElementById('bar-isi');
+const targetInfo = document.getElementById('target-info');
+const pesan = document.getElementById('pesan');
+const statusRingkas = document.getElementById('status-ringkas');
+const ketPerangkat = document.getElementById('ket-perangkat');
+const kartu = document.getElementById('kartu');
+
+let sesi = null;
+let deviceId = 'SPIRO-01';
+let nyala = false;
+let sibuk = false;
+let sedangMenetap = false;
+let nilai = 0;
+let timerNaik = null;
+let waktuMulai = 0;
+
+function escapeHtml(v) {
+  return String(v == null ? '' : v)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function tampilPesan(teks, adaError) {
+  pesan.textContent = teks || '';
+  pesan.classList.toggle('error', Boolean(adaError));
+}
+
+function gambarAngka(nilaiBaru) {
+  angkaEl.textContent = Math.round(nilaiBaru);
+  const target = sesi && sesi.session ? sesi.session.targetPef : 500;
+  const pct = Math.min(100, Math.round((nilaiBaru / target) * 100));
+  barIsi.style.width = pct + '%';
+}
+
+function titipTiupan(jumlah) {
+  for (let i = 1; i <= 3; i++) {
+    document.getElementById('t' + i).classList.toggle('aktif', i <= jumlah);
+  }
+}
+
+function gambarStatusPerangkat() {
+  saklar.classList.toggle('on', nyala);
+  saklar.setAttribute('aria-checked', nyala ? 'true' : 'false');
+  ketPerangkat.textContent = nyala ? 'ON — dashboard ikut menyala' : 'OFF — dashboard ikut mati';
+  kartu.classList.toggle('off', !nyala);
+  tombol.disabled = !nyala || sibuk;
+  if (!nyala) {
+    tombol.textContent = 'Nyalakan Perangkat Dulu';
+    tombol.classList.remove('menetap');
+  } else if (!sedangMenetap) {
+    tombol.textContent = 'Tahan untuk Tiup';
+  }
+}
+
+async function muatSesi(utanStatus) {
+  const res = await fetch(API + '/api/session/active', { cache: 'no-store' });
+  if (!res.ok) throw new Error('Belum ada sesi aktif. Buat sesi pasien di dashboard dulu.');
+  sesi = await res.json();
+  const s = sesi.session;
+  deviceId = s.deviceId || 'SPIRO-01';
+  const n = s.attemptCount || 0;
+  titipTiupan(n);
+
+  const dev = await fetch(API + '/api/device/status?device_id=' + encodeURIComponent(deviceId), { cache: 'no-store' });
+  if (dev.ok) {
+    const ds = await dev.json();
+    nyala = Boolean(ds.online);
+  }
+  gambarStatusPerangkat();
+
+  targetInfo.textContent = 'Target: ' + s.targetPef + ' L/min';
+  if (!utanStatus && !sedangMenetap) {
+    const pasien = s.patient ? s.patient.name : '—';
+    statusRingkas.innerHTML = 'Sesi <strong>#' + s.id + '</strong> · ' + escapeHtml(pasien) +
+      ' · tiupan <strong>' + n + '/3</strong>';
+    gambarAngka(0);
+  }
+  return sesi;
+}
+
+async function togglePerangkat() {
+  if (sibuk) return;
+  sibuk = true;
+  saklar.disabled = true;
+  const mauNyala = !nyala;
+  try {
+    const res = await fetch(API + '/api/device/heartbeat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ device_id: deviceId, offline: !mauNyala }),
+    });
+    const out = await res.json();
+    if (!res.ok) throw new Error(out.error || 'Gagal mengubah status perangkat.');
+    nyala = mauNyala;
+    gambarStatusPerangkat();
+    tampilPesan(mauNyala ? 'Perangkat dinyalakan di dashboard.' : 'Perangkat dimatikan di dashboard.');
+  } catch (err) {
+    tampilPesan(escapeHtml(err.message || String(err)), true);
+  } finally {
+    sibuk = false;
+    saklar.disabled = false;
+  }
+}
+
+/* ── Tahan untuk meniup ── */
+function mulaiMenetap(e) {
+  if (e && e.cancelable) e.preventDefault();
+  if (!nyala || sibuk || sedangMenetap) return;
+  sedangMenetap = true;
+  nilai = 0;
+  waktuMulai = Date.now();
+  tombol.classList.add('menetap');
+  tombol.textContent = 'Lepaskan untuk Kirim…';
+  tampilPesan('');
+
+  // Naikkan nilai PEF secara bertahap, dibatasi maksimal 110% target.
+  const target = sesi && sesi.session ? sesi.session.targetPef : 500;
+  const maks = Math.round(target * 1.1);
+  const durasiMs = 2200;
+  timerNaik = setInterval(() => {
+    const berlalu = Date.now() - waktuMulai;
+    nilai = Math.min(maks, Math.round((berlalu / durasiMs) * maks));
+    gambarAngka(nilai);
+    if (nilai >= maks) clearInterval(timerNaik);
+  }, 30);
+}
+
+async function lepasMenetap(e) {
+  if (e && e.cancelable) e.preventDefault();
+  if (!sedangMenetap) return;
+  sedangMenetap = false;
+  if (timerNaik) { clearInterval(timerNaik); timerNaik = null; }
+
+  if (nilai < 20) {
+    gambarStatusPerangkat();
+    tampilPesan('Tahan lebih lama untuk mengisi tiupan.');
+    gambarAngka(0);
+    return;
+  }
+
+  sibuk = true;
+  gambarStatusPerangkat();
+  tombol.classList.add('menetap');
+  tombol.textContent = 'Mengirim…';
+
+  try {
+    const zona = nilai >= 800 ? 'Zona Hijau' : nilai >= 500 ? 'Zona Kuning' : 'Zona Merah';
+    const res = await fetch(API + '/api/data', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        device_id: deviceId,
+        session_id: sesi.session.id,
+        pressure: nilai,
+        status: zona,
+      }),
+    });
+    const hasil = await res.json();
+    if (!res.ok) throw new Error(hasil.error || 'Gagal mengirim tiupan.');
+
+    sesi.session.attemptCount = hasil.attemptCount;
+    titipTiupan(hasil.attemptCount);
+    gambarAngka(nilai);
+    const pasien = sesi.session.patient ? sesi.session.patient.name : '—';
+    statusRingkas.innerHTML = 'Sesi <strong>#' + sesi.session.id + '</strong> · ' + escapeHtml(pasien) +
+      ' · tiupan <strong>' + hasil.attemptCount + '/3</strong>' +
+      (hasil.attemptCount >= 3 ? ' · <strong>diagnosa siap</strong>' : '');
+    tampilPesan('Tiupan ' + hasil.attemptNo + ' terkirim · ' + hasil.pct + '% dari target.');
+  } catch (err) {
+    tampilPesan(escapeHtml(err.message || String(err)), true);
+  } finally {
+    sibuk = false;
+    gambarStatusPerangkat();
+  }
+}
+
+tombol.addEventListener('mousedown', mulaiMenetap);
+tombol.addEventListener('touchstart', mulaiMenetap, { passive: false });
+tombol.addEventListener('mouseup', lepasMenetap);
+tombol.addEventListener('touchend', lepasMenetap, { passive: false });
+tombol.addEventListener('mouseleave', (e) => { if (sedangMenetap) lepasMenetap(e); });
+document.addEventListener('mouseup', (e) => { if (sedangMenetap && e.target !== tombol) lepasMenetap(e); });
+
+(async function boot() {
+  try {
+    await muatSesi(false);
+  } catch (err) {
+    tampilPesan(escapeHtml(err.message || String(err)), true);
+    targetInfo.textContent = 'Target: —';
+  }
+  setInterval(() => {
+    if (!sibuk && !sedangMenetap) muatSesi(true).catch(() => {});
+  }, 5000);
+})();
+</script>
+</body>
+</html>
